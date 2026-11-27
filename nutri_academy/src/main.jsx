@@ -141,7 +141,7 @@ function App(){
         {activeNav==="courses"&&<CoursesPage/>}
         {activeNav==="saved"&&<SavedPage saved={saved} allItems={allItems} openItem={openItem}/>}
       </div>
-      <footer className="footer"><span>© 2026 Nutri Academy</span><span>Wersja demonstracyjna · Materiały edukacyjne</span></footer>
+      <footer className="footer"><span>© 2026 Kiełkuj </span><span>Wersja demonstracyjna · Materiały edukacyjne</span></footer>
     </main>
   </div>
 }
