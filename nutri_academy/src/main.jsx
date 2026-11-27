@@ -114,9 +114,8 @@ function App(){
   function goHome(){setActiveNav("home");setCategory(null);setSelected(null);setMobileOpen(false)}
   const nav = [
     {id:"home",label:"Pulpit",icon:Home},
-    {id:"library",label:"Baza wiedzy",icon:Library},
+    {id:"library",label:"Oferta",icon:Library},
     {id:"courses",label:"Moje kursy",icon:GraduationCap},
-    {id:"saved",label:"Zapisane",icon:Bookmark},
   ];
 
   return <div className="app-shell">
