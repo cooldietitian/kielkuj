@@ -120,7 +120,7 @@ function App(){
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen?"open":""}`}>
-      <div className="brand"><div className="brand-mark"><Apple size={21}/></div><div><b>kiełkuj.pl</span></div><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X/></button></div>
+      <div className="brand"><div className="brand-mark"><Apple size={21}/><div><b>kiełkuj.pl</b></div><button className="icon-btn mobile-close" onClick={()=>setMobileOpen(false)}><X/></button></div>
       <div className="workspace-label">STREFA EDUKACYJNA</div>
       <nav>{nav.map(n=><button key={n.id} className={`nav-item ${activeNav===n.id?"active":""}`} onClick={()=>{setActiveNav(n.id);setCategory(null);setSelected(null);setMobileOpen(false)}}><n.icon size={18}/>{n.label}{n.id==="library"&&<ChevronRight size={15} className="nav-end"/>}</button>)}</nav>
       <div className="sidebar-divider"/>
