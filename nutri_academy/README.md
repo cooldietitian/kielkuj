@@ -39,3 +39,4 @@ To nie jest jeszcze produkcyjny system kursowy. Nie ma prawdziwego logowania, ba
 ## Następny etap
 
 Podłączenie Supabase: uwierzytelnianie, tabele kursów i materiałów, role administrator/kursant oraz polityki Row Level Security. Następnie integracja płatności przez operatora obsługującego Polskę i webhooki po stronie serwera.
+Wersja testowa panelu administratora.
