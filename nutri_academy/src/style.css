@@ -138,3 +138,81 @@
 @media(max-width:1000px){.course-editor-columns{grid-template-columns:1fr}.editor-structure{border-right:0;border-bottom:1px solid #e9eee9}.admin-course-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.admin-page-new{padding:20px 14px 35px}.admin-heading-new{align-items:flex-start}.course-editor-top{align-items:flex-start;flex-direction:column}.course-editor-top-actions{width:100%;flex-wrap:wrap}.course-editor-top-actions button{flex:1}.add-module-form{grid-template-columns:1fr}.add-module-form .secondary-btn{width:100%}.editor-content-panel{padding:17px 14px}.editor-structure{padding:17px 13px}.course-form-overlay,.preview-overlay{padding:10px}.course-form-large,.preview-window{padding:18px 15px;max-height:95vh}.course-form-large .form-grid{grid-template-columns:1fr}.course-form-large .field-full{grid-column:auto}.preview-window-body{grid-template-columns:1fr}.add-subtopic-controls{flex-direction:column}.add-subtopic-controls button{width:100%}}
 .preview-tree h3{font-size:13px;color:#405b49;margin:0 0 10px}.preview-node{padding-top:3px;padding-bottom:3px;border:0}.preview-node-button{width:100%;text-align:left;border:0;background:transparent;border-radius:6px;padding:7px 8px;font-size:11px;color:#52675a;line-height:1.4}.preview-node-button:hover,.preview-node-button.active{background:#edf5ef;color:#2e6846}.preview-content h3{font-size:18px;color:#304c3b;margin:8px 0 16px}.preview-content p{font-size:12px;color:#5e7064;line-height:1.8;white-space:pre-wrap}
+
+/* Kiełkuj.pl — ciepła, naturalna szata graficzna inspirowana referencją */
+:root{
+  color:#29291f;
+  background:#faf7f1;
+  --green:#686b56;
+  --deep:#555747;
+  --muted:#898777;
+  --line:#e7dfd4;
+  --cream:#faf7f1;
+  --peach:#e8cbbb;
+  --peach-light:#f5e6da;
+  --sage:#c5cbb4;
+  --olive:#898d78;
+  --brown:#68604f;
+}
+body{background:var(--cream);color:#29291f}
+.sidebar{width:270px;background:#fcfaf6;border-right:1px solid #e8e0d6;padding:25px 18px 18px}
+.brand{padding:0 12px 35px;gap:8px}
+.brand-name b{font:800 25px Manrope,sans-serif;letter-spacing:-1.1px;color:#414237}
+.brand-name span{display:none}
+.brand-mark{display:grid;width:35px;height:35px;border-radius:0;background:transparent;color:var(--olive)}
+.nav-item{color:#817f70;border-radius:18px;padding:14px 15px;min-height:48px;font-size:14px;font-weight:500;gap:13px}
+.nav-item:hover{background:#f4eee5;color:#4f5142}
+.nav-item.active{background:#e8d8c6;color:#24251e}
+.main-area{margin-left:270px;background:#faf7f1}
+.topbar{height:78px;background:rgba(252,250,246,.96);border-bottom:1px solid #e8e0d6;padding:0 32px}
+.crumb{font-size:13px;color:#9a978a}.crumb b{color:#272820;font-weight:500}
+.searchbox{height:42px;width:300px;border:1px solid #ded7cb;background:#fcfaf6;border-radius:14px;color:#a09b8c;padding:0 13px}
+.searchbox input{font-size:13px;color:#3e3d34}
+.page-wrap{max-width:1380px;padding:42px 42px 58px}
+.hero{min-height:245px;border-radius:23px;background:#555747;padding:36px 42px;color:#fbf8f2}
+.hero h1{font:700 clamp(30px,3vw,43px) Manrope,sans-serif;letter-spacing:-1.5px;line-height:1.16;color:#fbf8f2}
+.hero h1 em{color:#d5d9c6}
+.hero p{color:#f0ede4;font-size:15px;line-height:1.6;max-width:470px}
+.eyebrow.light{color:#d2d3c2}
+.light-btn,.primary-btn{background:#555747;color:#fff;border-radius:11px}
+.light-btn{background:#f5e6da;color:#4e5042}
+.primary-btn:hover,.light-btn:hover{filter:brightness(.96)}
+.secondary-btn{background:#f1e8dc;color:#5a5c4c;border:1px solid #e5d9ca;border-radius:10px}
+.section-heading{margin:34px 0 17px}
+.section-heading h2{font:650 22px Manrope,sans-serif;color:#29291f;letter-spacing:-.5px}
+.course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.course-card{background:#fffaf5;border:0;border-radius:20px;box-shadow:none;color:#29291f}
+.course-card:nth-child(3n+1) .course-cover{background:#e9cbbb;color:#5d5c4d}
+.course-card:nth-child(3n+2) .course-cover{background:#f8e3d2;color:#5d5c4d}
+.course-card:nth-child(3n) .course-cover{background:#edcfc2;color:#5d5c4d}
+.course-cover{height:110px;padding:17px 18px}
+.course-category{background:#ffffffa8;color:#625f50;border-radius:20px}
+.cover-symbol{color:#5d604f}
+.course-card:hover{transform:translateY(-2px);border-color:transparent;box-shadow:0 10px 24px #5b51401a}
+.course-card h3,.course-card .course-title{color:#29291f}
+.footer{background:#faf7f1;border-top:1px solid #e8e0d6;color:#999586;padding:17px 42px}
+.footer a{color:#6e6c5e}
+/* Oferta i moje kursy */
+.page-title{color:#29291f;font-family:Manrope,sans-serif;letter-spacing:-.7px}
+.page-subtitle{color:#898777}
+.offer-intro{background:#f2e5d9;border:1px solid #e9d8c8;border-radius:16px;color:#5a594c}
+.offer-intro span{color:#797666}
+/* Panel administratora — ta sama paleta, bez zmiany jego funkcjonalności */
+.admin-course-list,.admin-panel,.builder-panel,.course-manager,.node-editor,.admin-tree-list{background:#fffdf9;border-color:#e8dfd3}
+.admin-course-row{background:#fffdf9;border-color:#e8dfd3}
+.admin-course-row.active,.admin-tree-select:hover,.admin-tree-select.active,.tree-node-row:hover,.tree-node-row.selected{background:#f2e8dc;border-color:#e4d4c2;color:#555747}
+.admin-course-name,.admin-course-list-head h2,.course-editor-top h2,.node-editor-heading h3,.admin-tree-list-head,.admin-course-pick{color:#4d4f40}
+.admin-course-meta,.admin-course-list-head p,.course-editor-top p{color:#898777}
+.node-editor{background:#fffdf9}
+.node-content-field textarea,.add-child-box input,.add-child-controls input,.field input,.field textarea,.field select{background:#fffdf9;border-color:#e5dccf;color:#38382f}
+.node-editor .primary-btn,.admin-page-new .primary-btn,.publish-row button{background:#555747;color:#fff}
+.admin-page-new .admin-warning{background:#f5ece2;color:#716b5c;border-color:#e9ddcf}
+.admin-stats>div{background:#f5eee5;border-color:#e9dfd3}
+.admin-stats b{color:#555747}
+.tree-children{border-color:#e5d9ca}
+.tree-bullet:after{background:#a7a78e}
+/* Drobne detale i stany interakcji */
+input:focus,textarea:focus,select:focus{outline-color:#a5a58e}
+button:focus-visible{outline:2px solid #898d78;outline-offset:2px}
+@media(max-width:1100px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sidebar{width:275px}.main-area{margin-left:0}.topbar{padding:0 15px}.page-wrap{padding:24px 16px 40px}.hero{padding:27px 23px}.course-grid{grid-template-columns:1fr}.footer{padding:15px 16px}}
