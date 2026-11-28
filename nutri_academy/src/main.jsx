@@ -155,20 +155,15 @@ function App() {
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
       <div className="brand">
-        <div className="brand-mark"><Apple size={21}/></div>
-        <div className="brand-name"><b>kiełkuj</b><span>AKADEMIA DIETETYKI</span></div>
+        <div className="brand-name"><b>kiełkuj.pl</b></div>
         <button className="icon-btn mobile-close" onClick={() => setMobileOpen(false)} aria-label="Zamknij menu"><X size={18}/></button>
       </div>
-      <div className="workspace-label">STREFA EDUKACYJNA</div>
       <nav className="side-nav">
-        {nav.map(({id,label,Icon}) => <button key={id} className={`nav-item ${active === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={18}/>{label}</button>)}
+        <button className={`nav-item ${active === "home" ? "active" : ""}`} onClick={() => go("home")}>Pulpit</button>
+        <button className={`nav-item ${active === "admin" ? "active" : ""}`} onClick={() => go("admin")}>Panel administratora</button>
+        <button className={`nav-item ${active === "offer" ? "active" : ""}`} onClick={() => go("offer")}>Oferta</button>
+        <button className={`nav-item ${active === "mine" ? "active" : ""}`} onClick={() => go("mine")}>Moje kursy</button>
       </nav>
-      <div className="sidebar-divider"/>
-      <button className={`nav-item admin-link ${active === "admin" ? "active" : ""}`} onClick={() => go("admin")}><Settings2 size={18}/>Panel administratora</button>
-      <div className="sidebar-bottom">
-        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Centrum pomocy</b><p>W tej sekcji znajdzie się pomoc dla kursantów.</p></div>
-        <div className="profile"><div className="avatar">KA</div><div className="profile-copy"><b>Podgląd administratora</b><span>Tryb demonstracyjny</span></div><ShieldCheck size={17} color="#8b9b95"/></div>
-      </div>
     </aside>
     {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)}/>}
     <main className="main-area">
@@ -177,7 +172,7 @@ function App() {
         <div className="crumb"><span>kiełkuj.pl</span><ChevronRight size={14}/><b>{contentTitle}</b></div>
         <div className="top-actions">
           <div className="searchbox"><Search size={16}/><input value={search} onChange={e => {setSearch(e.target.value); if(active !== "offer") setActive("offer"); setSelectedCourse(null); setSelectedLesson(null);}} placeholder="Szukaj kursów..."/></div>
-          <div className="avatar small">KA</div>
+          
         </div>
       </header>
 
@@ -216,7 +211,7 @@ function CourseCard({course, progress, onClick, showPrice=false}) {
   const lessons = countTreeNodes(course.modules);
   return <button className="course-card" onClick={onClick}>
     <div className="course-cover"><span className="course-category">{course.category}</span><div className="cover-symbol"><BookOpen size={37}/></div><span className="cover-leaf"><Apple size={58}/></span></div>
-    <div className="course-card-body"><div className="course-meta"><span>{course.level}</span><span><Clock3 size={13}/>{course.duration}</span></div><h3>{course.title}</h3><p>{course.description}</p>
+    <div className="course-card-body"><div className="course-meta"><span>{course.level}</span></div><h3>{course.title}</h3><p>{course.description}</p>
       <div className="course-card-foot"><span>{course.modules.length} działy · {lessons} elementów</span><b>{showPrice ? course.price : `${progress}% ukończono`}</b></div>
       {!showPrice && <div className="progress-track"><span style={{width:`${progress}%`}}/></div>}
     </div>
@@ -291,75 +286,128 @@ function Admin({courses, setCourses}) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Dietoterapia");
   const [level, setLevel] = useState("Podstawowy");
-  const [duration, setDuration] = useState("2 godziny");
   const [price, setPrice] = useState("");
   const [instructor, setInstructor] = useState("");
   const [description, setDescription] = useState("");
   const [activeCourse, setActiveCourse] = useState(courses[0]?.id || null);
   const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [expanded, setExpanded] = useState({});
   const [nodeTitle, setNodeTitle] = useState("");
   const [nodeType, setNodeType] = useState("text");
   const [nodeContent, setNodeContent] = useState("");
-  const [nodeDuration, setNodeDuration] = useState("");
   const [newRootTitle, setNewRootTitle] = useState("");
   const [newChildTitle, setNewChildTitle] = useState("");
   const [adminNotice, setAdminNotice] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewNodeId, setPreviewNodeId] = useState(null);
   const selected = courses.find(c => c.id === activeCourse);
   const selectedNode = selected ? findTreeNode(selected.modules, selectedNodeId) : null;
-  const resetForm = () => {setEditing(null);setTitle("");setCategory("Dietoterapia");setLevel("Podstawowy");setDuration("2 godziny");setPrice("");setInstructor("");setDescription("");setFormOpen(false);};
-  const startEdit = c => {setEditing(c.id);setTitle(c.title);setCategory(c.category);setLevel(c.level);setDuration(c.duration);setPrice(c.price);setInstructor(c.instructor);setDescription(c.description);setFormOpen(true);};
-  const saveCourse = e => { e.preventDefault(); if (!title.trim()) return;
-    if (editing) setCourses(prev => prev.map(c => c.id === editing ? {...c,title,category,level,duration,price:price || "Do ustalenia",instructor:instructor || "Do uzupełnienia",description} : c));
-    else { const id = "kurs-" + Date.now(); const next = {id,title,category,level,duration,price:price || "Do ustalenia",instructor:instructor || "Do uzupełnienia",description:description || "Opis kursu do uzupełnienia.",published:false,modules:[]}; setCourses(prev => [...prev,next]);setActiveCourse(id);setSelectedNodeId(null); }
+  const previewNode = selected ? findTreeNode(selected.modules, previewNodeId) : null;
+
+  const resetForm = () => { setEditing(null); setTitle(""); setCategory("Dietoterapia"); setLevel("Podstawowy"); setPrice(""); setInstructor(""); setDescription(""); setFormOpen(false); };
+  const startEdit = c => { setEditing(c.id); setTitle(c.title); setCategory(c.category || ""); setLevel(c.level || "Podstawowy"); setPrice(c.price || ""); setInstructor(c.instructor || ""); setDescription(c.description || ""); setFormOpen(true); };
+  const saveCourse = e => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    if (editing) setCourses(prev => prev.map(c => c.id === editing ? {...c, title: title.trim(), category, level, price: price || "Do ustalenia", instructor: instructor || "Do uzupełnienia", description} : c));
+    else {
+      const id = "kurs-" + Date.now();
+      const next = {id, title: title.trim(), category, level, price: price || "Do ustalenia", instructor: instructor || "Do uzupełnienia", description: description || "Opis kursu do uzupełnienia.", published: false, modules: []};
+      setCourses(prev => [...prev, next]); setActiveCourse(id); setSelectedNodeId(null);
+    }
     resetForm();
   };
-  const addRoot = e => { e.preventDefault(); if(!selected || !newRootTitle.trim())return; const node={id:"node-"+Date.now(),title:newRootTitle.trim(),type:"section",content:"",duration:"",children:[]}; setCourses(prev=>prev.map(c=>c.id===selected.id?{...c,modules:[...c.modules,node]}:c));setNewRootTitle("");setSelectedNodeId(node.id); };
-  const addChild = () => { if(!selected || !selectedNode || !newChildTitle.trim())return; const node={id:"node-"+Date.now(),title:newChildTitle.trim(),type:"text",content:"",duration:"",children:[]}; setCourses(prev=>prev.map(c=>c.id===selected.id?{...c,modules:updateTreeNode(c.modules,selectedNode.id,parent=>({...parent,children:[...(parent.children||[]),node]}))}:c));setNewChildTitle("");setSelectedNodeId(node.id); };
-  const saveNode = e => { e.preventDefault(); if(!selected || !selectedNode)return; setCourses(prev=>prev.map(c=>c.id===selected.id?{...c,modules:updateTreeNode(c.modules,selectedNode.id,n=>({...n,title:nodeTitle.trim()||n.title,type:nodeType,content:nodeContent,duration:nodeDuration}))}:c));setAdminNotice("Zapisano element drzewka.");setTimeout(()=>setAdminNotice(""),2500); };
-  const chooseNode = node => {setSelectedNodeId(node.id);setNodeTitle(node.title);setNodeType(node.type||"text");setNodeContent(node.content||"");setNodeDuration(node.duration||"");};
-  const deleteNode = id => { if(!selected)return; if(window.confirm("Usunąć ten element wraz ze wszystkimi podtematami?")){setCourses(prev=>prev.map(c=>c.id===selected.id?{...c,modules:removeTreeNode(c.modules,id)}:c));if(selectedNodeId===id)setSelectedNodeId(null); } };
-  const togglePublish = c => setCourses(prev=>prev.map(x=>x.id===c.id?{...x,published:!x.published}:x));
-  const deleteCourse = c => {if(window.confirm(`Usunąć kurs „${c.title}”?`)){setCourses(prev=>prev.filter(x=>x.id!==c.id));if(activeCourse===c.id){setActiveCourse(null);setSelectedNodeId(null);}}};
-  const renderAdminNode = (node, depth=0) => <div className="admin-tree-node" key={node.id} style={{marginLeft:depth*15}}>
-    <button className={`admin-tree-select ${selectedNodeId===node.id?"active":""}`} onClick={()=>chooseNode(node)}>
-      {node.type==="section"?<Layers3 size={14}/>:<FileText size={14}/>}<span>{node.title}</span><small>{node.children?.length?`${node.children.length} podtematów`:typeInfo[node.type]?.label||"Dział"}</small>
-    </button>
-    <div className="admin-tree-actions"><button title="Dodaj podtemat" onClick={()=>{chooseNode(node);setTimeout(()=>document.getElementById("new-child-title")?.focus(),0);}}><Plus size={13}/></button><button title="Usuń wraz z podtematami" onClick={()=>deleteNode(node.id)}><Trash2 size={13}/></button></div>
-    {node.children?.map(child=>renderAdminNode(child,depth+1))}
+  const addRoot = e => {
+    e.preventDefault(); if (!selected || !newRootTitle.trim()) return;
+    const node = {id: "node-" + Date.now(), title: newRootTitle.trim(), type: "section", content: "", children: []};
+    setCourses(prev => prev.map(c => c.id === selected.id ? {...c, modules: [...c.modules, node]} : c));
+    setNewRootTitle(""); setSelectedNodeId(node.id); setNodeTitle(node.title); setNodeType("section"); setNodeContent("");
+  };
+  const addChild = () => {
+    if (!selected || !selectedNode || !newChildTitle.trim()) return;
+    const node = {id: "node-" + Date.now(), title: newChildTitle.trim(), type: "text", content: "", children: []};
+    setCourses(prev => prev.map(c => c.id === selected.id ? {...c, modules: updateTreeNode(c.modules, selectedNode.id, parent => ({...parent, children: [...(parent.children || []), node]}))} : c));
+    setExpanded(prev => ({...prev, [selectedNode.id]: true})); setNewChildTitle(""); setSelectedNodeId(node.id); setNodeTitle(node.title); setNodeType("text"); setNodeContent("");
+  };
+  const saveNode = e => {
+    e.preventDefault(); if (!selected || !selectedNode) return;
+    setCourses(prev => prev.map(c => c.id === selected.id ? {...c, modules: updateTreeNode(c.modules, selectedNode.id, n => ({...n, title: nodeTitle.trim() || n.title, type: nodeType, content: nodeContent}))} : c));
+    setAdminNotice("Zapisano zagadnienie."); setTimeout(() => setAdminNotice(""), 2500);
+  };
+  const chooseNode = node => { setSelectedNodeId(node.id); setNodeTitle(node.title); setNodeType(node.type || "text"); setNodeContent(node.content || ""); };
+  const deleteNode = id => {
+    if (!selected || !window.confirm("Usunąć ten element wraz ze wszystkimi zagadnieniami poniżej?")) return;
+    setCourses(prev => prev.map(c => c.id === selected.id ? {...c, modules: removeTreeNode(c.modules, id)} : c));
+    if (selectedNodeId === id) setSelectedNodeId(null);
+  };
+  const togglePublish = c => setCourses(prev => prev.map(x => x.id === c.id ? {...x, published: !x.published} : x));
+  const deleteCourse = c => { if (window.confirm(`Usunąć kurs „${c.title}”?`)) { setCourses(prev => prev.filter(x => x.id !== c.id)); if (activeCourse === c.id) { setActiveCourse(null); setSelectedNodeId(null); } } };
+
+  const renderNode = (node, depth = 0) => {
+    const hasChildren = Boolean(node.children?.length);
+    const isOpen = expanded[node.id] !== false;
+    return <div className="editor-tree-item" key={node.id} style={{"--depth": depth}}>
+      <div className={`editor-tree-row ${selectedNodeId === node.id ? "selected" : ""}`}>
+        <button className="editor-tree-toggle" type="button" onClick={() => setExpanded(prev => ({...prev, [node.id]: !isOpen}))} aria-label={isOpen ? "Zwiń" : "Rozwiń"}>{hasChildren ? (isOpen ? "−" : "+") : "·"}</button>
+        <button className="editor-tree-name" type="button" onClick={() => chooseNode(node)}>{node.title}</button>
+        <button className="editor-tree-action" type="button" title="Dodaj zagadnienie poniżej" onClick={() => {chooseNode(node); setExpanded(prev => ({...prev, [node.id]: true})); document.getElementById("new-child-title")?.focus();}}>+ </button>
+        <button className="editor-tree-action delete" type="button" title="Usuń" onClick={() => deleteNode(node.id)}>Usuń</button>
+      </div>
+      {hasChildren && isOpen && <div className="editor-tree-children">{node.children.map(child => renderNode(child, depth + 1))}</div>}
+    </div>;
+  };
+
+  return <div className="page-wrap admin-page admin-page-new">
+    <div className="admin-heading admin-heading-new">
+      <div><div className="eyebrow">ZARZĄDZANIE KURSAMI</div><h1 className="page-title">Panel administratora</h1><p className="page-subtitle">Twórz kursy i układaj wiedzę w moduły oraz zagadnienia.</p></div>
+      <button className="primary-btn" onClick={() => {resetForm(); setFormOpen(true);}}>+ Nowy kurs</button>
+    </div>
+    <div className="admin-warning"><span><b>Wersja robocza:</b> zmiany zapisują się w tej przeglądarce. Wspólną bazę i bezpieczne uprawnienia podłączymy później.</span></div>
+
+    {formOpen && <div className="course-form-overlay"><form className="course-form-large" onSubmit={saveCourse}>
+      <div className="course-form-title"><div><span className="eyebrow">{editing ? "EDYCJA KURSU" : "NOWY KURS"}</span><h2>{editing ? "Zmień dane kursu" : "Utwórz nowy kurs"}</h2></div><button type="button" className="text-button" onClick={resetForm}>Zamknij</button></div>
+      <label className="field">Nazwa kursu<input value={title} onChange={e => setTitle(e.target.value)} placeholder="Np. Zespół jelita drażliwego (IBS)" required autoFocus/></label>
+      <div className="form-grid"><label className="field">Kategoria<input value={category} onChange={e => setCategory(e.target.value)} placeholder="Np. Dietoterapia"/></label><label className="field">Poziom<select value={level} onChange={e => setLevel(e.target.value)}><option>Podstawowy</option><option>Średniozaawansowany</option><option>Zaawansowany</option></select></label><label className="field">Cena<input value={price} onChange={e => setPrice(e.target.value)} placeholder="Np. 249 zł"/></label><label className="field">Autor / prowadzący<input value={instructor} onChange={e => setInstructor(e.target.value)} placeholder="Np. Zespół kiełkuj"/></label><label className="field field-full">Krótki opis kursu<textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Napisz, czego kursant nauczy się na tym kursie." rows={4}/></label></div>
+      <div className="form-actions"><button type="button" className="secondary-btn" onClick={resetForm}>Anuluj</button><button className="primary-btn" type="submit">{editing ? "Zapisz dane kursu" : "Utwórz kurs"}</button></div>
+    </form></div>}
+
+    <div className="admin-course-list">
+      <div className="admin-course-list-head"><div><h2>Twoje kursy</h2><p>Wybierz kurs, aby edytować jego program.</p></div><span>{courses.length} kursy</span></div>
+      {courses.length ? <div className="admin-course-grid">{courses.map(c => <div className={`admin-course-row ${activeCourse === c.id ? "active" : ""}`} key={c.id}>
+        <button className="admin-course-pick" type="button" onClick={() => {setActiveCourse(c.id); setSelectedNodeId(null);}}><span className="admin-course-name">{c.title}</span><span className="admin-course-meta">{countTreeNodes(c.modules)} elementów · {c.published ? "Opublikowany" : "Wersja robocza"}</span></button>
+        <div className="admin-course-actions"><button type="button" onClick={() => startEdit(c)}>Edytuj dane</button><button type="button" onClick={() => togglePublish(c)}>{c.published ? "Ukryj" : "Opublikuj"}</button><button type="button" className="danger-text" onClick={() => deleteCourse(c)}>Usuń</button></div>
+      </div>)}</div> : <div className="empty-panel">Nie ma jeszcze kursów. Utwórz pierwszy kurs.</div>}
+    </div>
+
+    {selected && <section className="course-editor-workspace">
+      <div className="course-editor-top"><div><span className="eyebrow">EDYTOR PROGRAMU</span><h2>{selected.title}</h2><p>Struktura kursu: moduły → zagadnienia → podzagadnienia.</p></div><div className="course-editor-top-actions"><button className="secondary-btn" type="button" onClick={() => {setPreviewNodeId(selected.modules[0]?.id || null); setPreviewOpen(true);}}>Podgląd kursanta</button><button className="primary-btn" type="button" onClick={() => togglePublish(selected)}>{selected.published ? "Ukryj kurs" : "Opublikuj kurs"}</button></div></div>
+      <div className="course-editor-columns">
+        <section className="editor-structure">
+          <div className="editor-section-heading"><div><h3>Program kursu</h3><p>Główne etapy kursu nazywamy modułami.</p></div><span>{selected.modules.length} modułów</span></div>
+          <form className="add-module-form" onSubmit={addRoot}><label className="field">Nazwa nowego modułu<input value={newRootTitle} onChange={e => setNewRootTitle(e.target.value)} placeholder="Np. Charakterystyka kliniczna IBS" required/></label><button className="secondary-btn" type="submit">+ Dodaj moduł</button></form>
+          <div className="editor-tree-list">{selected.modules.length ? selected.modules.map(node => renderNode(node)) : <div className="tree-empty">Dodaj pierwszy moduł, np. „Charakterystyka kliniczna IBS”.</div>}</div>
+        </section>
+        <section className="editor-content-panel">
+          {selectedNode ? <form onSubmit={saveNode}>
+            <div className="editor-section-heading"><div><h3>Edytuj zagadnienie</h3><p>Dodaj treść lub utwórz kolejne zagadnienie wewnątrz tego elementu.</p></div></div>
+            <label className="field">Nazwa zagadnienia<input value={nodeTitle} onChange={e => setNodeTitle(e.target.value)} required/></label>
+            <label className="field">Sposób prezentacji<select value={nodeType} onChange={e => setNodeType(e.target.value)}><option value="section">Grupa zagadnień (może zawierać kolejne poziomy)</option><option value="text">Treść tekstowa</option><option value="video">Materiał wideo</option><option value="pdf">Dokument PDF</option><option value="quiz">Quiz / sprawdzian</option></select></label>
+            <label className="field">Treść<textarea className="editor-content-textarea" value={nodeContent} onChange={e => setNodeContent(e.target.value)} placeholder="Wpisz opis, definicję, kryterium lub wyjaśnienie. Kolejne akapity oddzielaj pustą linią." rows={12}/></label>
+            <div className="editor-content-help">Treść może zawierać opis, kryteria diagnostyczne i wyjaśnienia. W kolejnym etapie dodamy tabele, ilustracje i klikalne odnośniki w tekście, np. do skali Bristolskiej.</div>
+            <div className="editor-content-actions"><button className="primary-btn" type="submit">Zapisz zagadnienie</button><button className="secondary-btn" type="button" onClick={() => {setSelectedNodeId(null); setNodeTitle(""); setNodeContent("");}}>Zamknij edytor</button></div>
+            <div className="add-subtopic-panel"><h4>Dodaj zagadnienie wewnątrz tego elementu</h4><p>Użyj tego, gdy np. w module „Charakterystyka kliniczna IBS” chcesz dodać „Podtypy IBS”, a pod nimi IBS-C, IBS-D i IBS-M.</p><div className="add-subtopic-controls"><input id="new-child-title" value={newChildTitle} onChange={e => setNewChildTitle(e.target.value)} placeholder="Nazwa nowego zagadnienia"/><button type="button" className="secondary-btn" onClick={addChild}>+ Dodaj zagadnienie</button></div></div>
+          </form> : <div className="editor-empty-state"><h3>Wybierz moduł lub zagadnienie</h3><p>Po wybraniu elementu tutaj wpiszesz jego treść i dodasz kolejne poziomy.</p></div>}
+        </section>
+      </div>
+    </section>}
+    {previewOpen && selected && <div className="preview-overlay"><div className="preview-window"><div className="preview-window-head"><div><span className="eyebrow">PODGLĄD KURSANTA</span><h2>{selected.title}</h2></div><button className="text-button" onClick={() => setPreviewOpen(false)}>Zamknij podgląd</button></div><div className="preview-window-body"><div className="preview-tree"><h3>Program kursu</h3>{selected.modules.map(node => renderPreviewTree(node, 0, previewNodeId, setPreviewNodeId))}</div><div className="preview-content">{previewNode ? <><span className="eyebrow">WYBRANE ZAGADNIENIE</span><h3>{previewNode.title}</h3>{previewNode.content ? previewNode.content.split(/\r?\n/).map((line,i)=><p key={i}>{line || " "}</p>) : <p>Ten element nie ma jeszcze dodanej treści.</p>}</> : <p>Wybierz element programu po lewej stronie, aby zobaczyć jego treść.</p>}</div></div></div></div>}
+    {adminNotice && <div className="notice">{adminNotice}</div>}
+    <p className="admin-footnote">Na tym etapie struktura i teksty zapisują się w pamięci tej przeglądarki. Po podłączeniu bazy danych będą współdzielone i dostępne na różnych urządzeniach.</p>
   </div>;
-  return <div className="page-wrap admin-page">
-    <div className="admin-heading"><div><div className="eyebrow">STREFA ZARZĄDZANIA</div><h1 className="page-title">Panel administratora</h1><p className="page-subtitle">Buduj kursy jako rozbudowane, wielopoziomowe drzewka wiedzy — bez edytowania kodu.</p></div><button className="primary-btn" onClick={() => {resetForm();setFormOpen(true);}}><Plus size={16}/> Dodaj kurs</button></div>
-    <div className="admin-warning"><ShieldCheck size={17}/><span><b>Tryb demonstracyjny.</b> Zmiany zapisują się w pamięci tej przeglądarki. Przed uruchomieniem publicznym podłączymy bazę danych i prawdziwe uprawnienia administratora.</span></div>
-    <div className="admin-stats"><div><span>Kursy łącznie</span><b>{courses.length}</b></div><div><span>Opublikowane</span><b>{courses.filter(c=>c.published).length}</b></div><div><span>Wersje robocze</span><b>{courses.filter(c=>!c.published).length}</b></div></div>
-    {formOpen && <form className="admin-form panel" onSubmit={saveCourse}><div className="panel-title"><div><span className="eyebrow">{editing?"EDYCJA":"NOWY KURS"}</span><h2>{editing?"Edytuj dane kursu":"Utwórz kurs"}</h2></div><button type="button" className="icon-btn" onClick={resetForm}><X size={18}/></button></div>
-      <div className="form-grid"><label className="field wide">Nazwa kursu<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="np. Diagnostyka i dietoterapia IBS" required/></label><label className="field">Kategoria<input value={category} onChange={e=>setCategory(e.target.value)}/></label><label className="field">Poziom<select value={level} onChange={e=>setLevel(e.target.value)}><option>Podstawowy</option><option>Średniozaawansowany</option><option>Zaawansowany</option></select></label><label className="field">Czas trwania<input value={duration} onChange={e=>setDuration(e.target.value)}/></label><label className="field">Cena<input value={price} onChange={e=>setPrice(e.target.value)} placeholder="np. 249 zł"/></label><label className="field">Prowadzący<input value={instructor} onChange={e=>setInstructor(e.target.value)}/></label><label className="field wide">Opis<textarea value={description} onChange={e=>setDescription(e.target.value)}/></label></div>
-      <div className="form-actions"><button type="button" className="secondary-btn" onClick={resetForm}>Anuluj</button><button className="primary-btn" type="submit"><Check size={15}/>{editing?"Zapisz zmiany":"Utwórz kurs"}</button></div>
-    </form>}
-    <div className="admin-workspace"><section className="panel course-manager"><div className="panel-title"><div><span className="eyebrow">KATALOG</span><h2>Twoje kursy</h2></div><span className="muted-count">{courses.length} pozycji</span></div>
-      {courses.map(c=><div className={`manage-course ${activeCourse===c.id?"chosen":""}`} key={c.id}><button className="manage-course-main" onClick={()=>{setActiveCourse(c.id);setSelectedNodeId(null);}}><span className="manage-course-icon"><BookOpen size={17}/></span><span><b>{c.title}</b><small>{countTreeNodes(c.modules)} elementów · {c.published?"Opublikowany":"Wersja robocza"}</small></span><ChevronRight size={16}/></button><div className="manage-actions"><button title="Edytuj" onClick={()=>startEdit(c)}><Pencil size={14}/></button><button title={c.published?"Ukryj w ofercie":"Opublikuj"} onClick={()=>togglePublish(c)}>{c.published?<EyeOff size={14}/>:<Eye size={14}/>}</button><button title="Usuń" onClick={()=>deleteCourse(c)}><Trash2 size={14}/></button></div></div>)}
-    </section>
-    <section className="panel builder-panel"><div className="panel-title"><div><span className="eyebrow">EDYTOR DRZEWKA WIEDZY</span><h2>{selected?selected.title:"Wybierz kurs"}</h2><p className="admin-editor-intro">Dodawaj działy, poddziały i kolejne poziomy bez limitu.</p></div></div>
-      {selected ? <>
-        <form className="inline-add" onSubmit={addRoot}><label className="field">Nowy główny dział / moduł<input value={newRootTitle} onChange={e=>setNewRootTitle(e.target.value)} placeholder="np. Kryteria rozpoznania IBS" required/></label><button className="secondary-btn" type="submit"><Plus size={15}/> Dodaj dział</button></form>
-        <div className="admin-tree-layout"><div className="admin-tree-list"><div className="admin-tree-list-head"><b><ListTree size={15}/> Struktura kursu</b><span>{countTreeNodes(selected.modules)} elementów</span></div>
-          {selected.modules.length?selected.modules.map(node=>renderAdminNode(node)): <div className="tree-empty">Dodaj pierwszy główny dział, aby rozpocząć budowę drzewka.</div>}
-        </div>
-        <div className="node-editor">
-          {selectedNode ? <form onSubmit={saveNode}><div className="node-editor-heading"><div><span className="eyebrow">EDYCJA ELEMENTU</span><h3>{selectedNode.title}</h3></div><button type="button" className="icon-btn" onClick={()=>setSelectedNodeId(null)}><X size={16}/></button></div>
-            <label className="field">Nazwa zagadnienia<input value={nodeTitle} onChange={e=>setNodeTitle(e.target.value)} required/></label>
-            <div className="form-grid node-fields"><label className="field">Rodzaj treści<select value={nodeType} onChange={e=>setNodeType(e.target.value)}><option value="section">Dział / poddział</option><option value="text">Tekst / kryterium</option><option value="video">Film</option><option value="pdf">PDF</option><option value="quiz">Quiz</option></select></label><label className="field">Czas / oznaczenie<input value={nodeDuration} onChange={e=>setNodeDuration(e.target.value)} placeholder="np. 8 min"/></label></div>
-            <label className="field node-content-field">Treść / opis / kryteria<textarea value={nodeContent} onChange={e=>setNodeContent(e.target.value)} placeholder={'Wpisz treść zagadnienia...\nMożesz używać kilku akapitów.\nMateriały, tabele i załączniki dodamy w kolejnym etapie.'} rows={9}/></label>
-            <button className="primary-btn" type="submit"><Check size={15}/> Zapisz element</button>
-            <div className="add-child-box"><b><Plus size={14}/> Dodaj kolejny poziom pod tym elementem</b><div className="add-child-controls"><input id="new-child-title" value={newChildTitle} onChange={e=>setNewChildTitle(e.target.value)} placeholder="np. IBS-C — kryteria podtypu"/><button className="secondary-btn" type="button" onClick={addChild}><Plus size={14}/> Dodaj podtemat</button></div></div>
-            <p className="node-hint">Każdy podtemat może mieć własne podtematy, treść i kolejne poziomy. Możesz budować bardzo rozbudowane gałęzie.</p>
-          </form> : <div className="node-editor-empty"><div className="empty-icon"><ListTree size={25}/></div><b>Wybierz element drzewka</b><span>Po prawej stronie pojawi się edytor treści. Zaznacz element, aby zmienić jego nazwę, dodać opis lub kolejne podtematy.</span></div>}
-        </div></div>
-        <div className="publish-row"><div><b>Widoczność w ofercie</b><span>{selected.published?"Kurs jest widoczny dla odwiedzających.":"Kurs jest wersją roboczą i nie pojawia się w ofercie."}</span></div><button className={selected.published?"secondary-btn":"primary-btn"} onClick={()=>togglePublish(selected)}>{selected.published?<><EyeOff size={15}/> Ukryj kurs</>:<><Eye size={15}/> Opublikuj kurs</>}</button></div>
-      </> : <div className="tree-empty spacious">Wybierz kurs z listy po lewej stronie, aby zbudować jego drzewko wiedzy.</div>}
-    </section></div>
-    {adminNotice&&<div className="notice"><CheckCircle2 size={15}/>{adminNotice}</div>}
-    <p className="admin-footnote"><Upload size={14}/> W tej wersji zapisujemy tekst i strukturę w przeglądarce. Dodawanie bezpiecznych plików, filmów, quizów i współdzielenie kursów między urządzeniami podłączymy po uruchomieniu bazy danych.</p>
-  </div>;
+}
+
+function renderPreviewTree(node, depth, selectedId, onSelect) {
+  return <div className="preview-node" key={node.id} style={{paddingLeft: depth * 14}}><button className={`preview-node-button ${selectedId === node.id ? "active" : ""}`} onClick={() => onSelect(node.id)}>{node.title}</button>{node.children?.map(child => renderPreviewTree(child, depth + 1, selectedId, onSelect))}</div>;
 }
 
 createRoot(document.getElementById("root")).render(<App/>);
